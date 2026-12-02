@@ -1,3 +1,6 @@
+#0.90.5
++ Made the Live Updates browser test wait longer between updates, so slow remote browsers still see the "Connected" state
+
 #0.90.4
 + Updated websocket-driver to 0.9.1 and websocket-extensions to 0.3.0
 
