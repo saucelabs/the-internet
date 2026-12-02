@@ -18,7 +18,8 @@ describe 'Examples' do
     find(:id, 'save-settings').click
     wait { find(:id, 'consent-status').text == 'Analytics cookies: blocked' }
     find(:id, 'reset-consent').click
-    expect(find(:id, 'cookie-banner')).to be_displayed
+    # The click can return before the reset page loads, so wait for the banner.
+    wait { find(:id, 'cookie-banner').displayed? }
     expect(find(:id, 'consent-status').text).to eq 'Analytics cookies: not decided yet'
   end
 
