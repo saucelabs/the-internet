@@ -1,3 +1,6 @@
+#0.90.3
++ Updated websocket-extensions to 0.2.0
+
 #0.90.2
 + Updated nokogiri to 1.19.5 (security fixes)
 
