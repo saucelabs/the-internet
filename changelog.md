@@ -1,6 +1,7 @@
 #0.90.5
 + Made the Live Updates browser test wait longer between updates, so slow remote browsers still see the "Connected" state
 + The Cookie Consent browser test waits for the banner after "Forget my choice"
++ The Toasts browser test keeps the toast up for 5 seconds, so slow remote browsers can read it before it hides
 
 #0.90.4
 + Updated websocket-driver to 0.9.1 and websocket-extensions to 0.3.0
