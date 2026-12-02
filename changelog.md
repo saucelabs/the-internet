@@ -1,3 +1,6 @@
+#0.90.4
++ Updated websocket-driver to 0.9.1 and websocket-extensions to 0.3.0
+
 #0.90.3
 + Updated websocket-extensions to 0.2.0
 
