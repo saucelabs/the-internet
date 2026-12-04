@@ -1,3 +1,6 @@
+#0.90.7
++ Browser tests keep waiting when an element goes stale (for example, a toast removed while the test checks it) instead of failing right away
+
 #0.90.6
 + Updated rack to 3.2.9 (security fixes)
 
