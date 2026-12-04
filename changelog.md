@@ -1,3 +1,7 @@
+#0.90.7
++ Browser tests keep waiting when an element goes stale (for example, a toast removed while the test checks it) instead of failing right away
++ The login browser tests wait up to 15 seconds for the result message (was 1 second), so slow remote browsers have time to submit the form
+
 #0.90.6
 + Updated rack to 3.2.9 (security fixes)
 

@@ -77,8 +77,10 @@ module E2EHelpers
     ENV['TARGET'] == 'saucelabs' ? Driver.saucelabs(name) : Driver.local
   end
 
+  # Keeps polling when an element is missing or goes stale (removed from the page while we look at it).
   def wait(timeout = 10, &block)
-    Selenium::WebDriver::Wait.new(timeout: timeout, ignore: Selenium::WebDriver::Error::NoSuchElementError).until(&block)
+    ignore = [Selenium::WebDriver::Error::NoSuchElementError, Selenium::WebDriver::Error::StaleElementReferenceError]
+    Selenium::WebDriver::Wait.new(timeout: timeout, ignore: ignore).until(&block)
   end
 end
 

@@ -23,12 +23,12 @@ class Login < Page
   end
 
   def success_message_present?
-    wait_for(1) { is_displayed? SUCCESS_MESSAGE }
+    wait_for { is_displayed? SUCCESS_MESSAGE }
     is_displayed? SUCCESS_MESSAGE
   end
 
   def failure_message_present?
-    wait_for(1) { is_displayed? FAILURE_MESSAGE }
+    wait_for { is_displayed? FAILURE_MESSAGE }
     is_displayed? FAILURE_MESSAGE
   end
 
