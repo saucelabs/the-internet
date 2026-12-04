@@ -1,3 +1,6 @@
+#0.90.6
++ Updated rack to 3.2.9 (security fixes)
+
 #0.90.5
 + Made the Live Updates browser test wait longer between updates, so slow remote browsers still see the "Connected" state
 + The Cookie Consent browser test waits for the banner after "Forget my choice"
