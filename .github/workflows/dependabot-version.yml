@@ -1,0 +1,44 @@
+name: Dependabot version bump
+
+# Every PR is a release and must bump VERSION (CI checks it). Dependabot only changes the
+# Gemfile, so this adds the next patch version and a changelog entry to its PRs.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: write # push the bump commit
+  actions: write # start CI on it
+
+jobs:
+  bump:
+    name: Bump VERSION
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+      TITLE: ${{ github.event.pull_request.title }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - name: Bump VERSION and add the changelog entry
+        run: |
+          git fetch --depth=1 origin main
+          main_version=$(git show FETCH_HEAD:VERSION)
+          if [ "$(cat VERSION)" != "$main_version" ]; then
+            echo "VERSION is already bumped"; exit 0
+          fi
+          version=$(echo "$main_version" | awk -F. '{ print $1 "." $2 "." $3 + 1 }')
+          # "Bump rack from 3.2.8 to 3.2.9" -> "Updated rack to 3.2.9"; other titles are used as they are.
+          entry=$(echo "$TITLE" | sed -E 's/^Bump ([^ ]+) from [^ ]+ to ([^ ]+)$/Updated \1 to \2/')
+          echo "$version" > VERSION
+          printf '#%s\n+ %s\n\n' "$version" "$entry" | cat - changelog.md > changelog.new
+          mv changelog.new changelog.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "$version: bump version for this dependency update"
+          git push origin "HEAD:$BRANCH"
+          # Pushes made with GITHUB_TOKEN don't start workflows, so start CI on the new commit.
+          gh workflow run ci.yml --ref "$BRANCH"
