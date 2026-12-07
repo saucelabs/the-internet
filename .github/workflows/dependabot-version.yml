@@ -23,12 +23,26 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0 # merging main needs the history
       - name: Bump VERSION and add the changelog entry
         run: |
-          git fetch --depth=1 origin main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
           main_version=$(git show FETCH_HEAD:VERSION)
-          if [ "$(cat VERSION)" != "$main_version" ]; then
-            echo "VERSION is already bumped"; exit 0
+          if git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            if [ "$(cat VERSION)" != "$main_version" ]; then
+              echo "VERSION is already bumped"; exit 0
+            fi
+          else
+            # Behind main (e.g. another PR was released): merge it in, taking VERSION and
+            # changelog.md from main. The bump below adds this PR's entry again.
+            git merge --no-commit --no-ff FETCH_HEAD || true
+            git checkout FETCH_HEAD -- VERSION changelog.md
+            if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+              echo "::error::Can't merge main into this PR. Comment \"@dependabot rebase\" on it."; exit 1
+            fi
+            git commit --no-edit -m "Merge main"
           fi
           version=$(echo "$main_version" | awk -F. '{ print $1 "." $2 "." $3 + 1 }')
           # "Bump rack from 3.2.8 to 3.2.9" -> "Updated rack to 3.2.9"; other titles are used as they are.
@@ -36,8 +50,6 @@ jobs:
           echo "$version" > VERSION
           printf '#%s\n+ %s\n\n' "$version" "$entry" | cat - changelog.md > changelog.new
           mv changelog.new changelog.md
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "$version: bump version for this dependency update"
           git push origin "HEAD:$BRANCH"
           # Pushes made with GITHUB_TOKEN don't start workflows, so start CI on the new commit.
