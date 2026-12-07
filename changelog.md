@@ -1,3 +1,6 @@
+#0.90.10
++ The Dependabot version bump also works when the PR is behind main: it merges main in, then takes the next version
+
 #0.90.9
 + Updated websocket-driver to 0.9.2
 
