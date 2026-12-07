@@ -31,7 +31,7 @@ Thousands of tutorials, courses and test suites target the live site. Treat ever
 2. Row in `examples.csv` (`title,url_path,notes,description`). The description shows on the home page and in the README.
 3. `bundle exec rake gen_docs`.
 4. Contract entry in `spec/contract/pages.rb` (+ snapshot) and an E2E scenario in `spec/e2e/examples/`.
-5. Bump `VERSION` and add a matching entry at the top of `changelog.md` (every PR; CI checks it).
+5. Bump `VERSION` and add a matching entry at the top of `changelog.md` (every PR; CI checks it). Dependabot PRs get this from `.github/workflows/dependabot-version.yml`.
 
 ## Run
 Ruby version is in `.ruby-version` (Gemfile reads it).
