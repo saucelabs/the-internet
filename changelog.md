@@ -1,3 +1,6 @@
+#0.90.9
++ Updated websocket-driver to 0.9.2
+
 #0.90.8
 + Dependabot PRs get the VERSION bump and changelog entry automatically
 
