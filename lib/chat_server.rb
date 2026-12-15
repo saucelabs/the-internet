@@ -21,6 +21,7 @@ class ChatServer
   ROOM = /\A[A-Za-z0-9_-]{1,64}\z/
   PING_INTERVAL = 25 # seconds; keeps Heroku's router (55 s idle timeout) from closing the socket
   IDLE_TIMEOUT = 10 * 60 # seconds without a chat message from this user
+  WRITE_TIMEOUT = 10 # seconds; a browser that stops reading is dropped instead of blocking its thread and the relay
 
   @connections = 0
   @rooms = Hash.new { |rooms, name| rooms[name] = [] } # connections of this process, per room
@@ -80,6 +81,7 @@ class ChatServer
   def initialize(env, io, room)
     @env = env
     @io = io
+    @io.timeout = WRITE_TIMEOUT
     @room = room
     @name = nil
     @last_message = now
@@ -94,6 +96,7 @@ class ChatServer
     @io.write(data)
   rescue IOError, SystemCallError
     @closed = true
+    @io.close # also ends a wait or write on it in the other thread
   end
 
   def send_text(json)
@@ -118,9 +121,10 @@ class ChatServer
   rescue EOFError, IOError, SystemCallError
     # The browser went away.
   ensure
-    leave
-    @io.close unless @io.closed?
+    # Free the slot first, so an error while telling the room cannot keep it.
     self.class.release
+    @io.close unless @io.closed?
+    leave
   end
 
   private
@@ -185,7 +189,7 @@ module ChatRelay
       Dir.glob(File.join(DIR, '*.sock')).each do |path|
         @sender.send(data, Socket::MSG_DONTWAIT, Socket.sockaddr_un(path))
       rescue Errno::ECONNREFUSED
-        File.delete(path) # left by a process that is gone
+        FileUtils.rm_f(path) # left by a process that is gone; another process may delete it first
       rescue Errno::ENOENT, Errno::EAGAIN, Errno::ENOBUFS
         # Gone in the meantime, or that process is too busy: it misses this event.
       end

@@ -9,6 +9,7 @@ class WebSocketEcho
   MAX_MESSAGE_LENGTH = 1000
   MAX_MESSAGES = 100
   IDLE_TIMEOUT = 30 # seconds; below Heroku's 55 s router timeout
+  WRITE_TIMEOUT = 10 # seconds; a browser that stops reading is dropped instead of blocking its thread
 
   @connections = 0
   @lock = Mutex.new
@@ -44,6 +45,7 @@ class WebSocketEcho
   def initialize(env, io)
     @env = env
     @io = io
+    @io.timeout = WRITE_TIMEOUT
     @messages = 0
     @driver = WebSocket::Driver.rack(self, max_length: MAX_MESSAGE_LENGTH)
     @driver.on(:open) { @driver.text('Connected. Send a message and the server sends it back.') }
