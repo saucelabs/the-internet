@@ -1,3 +1,7 @@
+#0.90.11
++ Chat and WebSocket Echo drop a browser that stops reading (10-second write timeout), so it no longer blocks chat for everyone on that server process or keeps a connection slot forever
++ A closed chat connection always frees its slot, even if telling the room it left fails
+
 #0.90.10
 + The Dependabot version bump also works when the PR is behind main: it merges main in, then takes the next version
 
