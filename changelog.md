@@ -1,3 +1,6 @@
+#0.90.12
++ Updated puma to 8.0.4
+
 #0.90.11
 + Chat and WebSocket Echo drop a browser that stops reading (10-second write timeout), so it no longer blocks chat for everyone on that server process or keeps a connection slot forever
 + A closed chat connection always frees its slot, even if telling the room it left fails
